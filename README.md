@@ -1,18 +1,21 @@
-## Getting Started
+# ACMEPolling (Trabalho II, POO 2026/2)
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+Spring Boot + Vaadin (Maven).
 
-## Folder Structure
+## Como rodar
+Requisito: JDK 21 ou superior e internet na primeira vez (baixa dependências e monta o frontend, pode levar alguns minutos).
 
-The workspace contains two folders by default, where:
+    ./mvnw spring-boot:run          (Linux/Mac)
+    mvnw.cmd spring-boot:run        (Windows)
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+Abre em http://localhost:8080
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+## Estrutura
+- `src/main/java/Main.java`: ponto de entrada
+- `src/main/java/aplicacao/`: Spring, telas Vaadin (@Route), AppACMEPolling (inicializar)
+- `src/main/java/dados/`: modelo e catálogos (sem Spring). BaseDados é criada em `aplicacao/Configuracao` e injetada por construtor.
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
-
-## Dependency Management
-
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+## Regras do grupo
+- Uma branch por pessoa, só editar os próprios arquivos.
+- Não commitar target/, bin/, node_modules/.
+- Só dar merge na main se compilar.

@@ -1,0 +1,21 @@
+/target/
+/bin/
+.idea/
+.vscode/
+.settings
+.project
+.classpath
+*.iml
+.DS_Store
+
+# Gerados pelo vaadin-maven-plugin
+node_modules/
+src/main/frontend/generated/
+pnpmfile.js
+vite.generated.ts
+webpack.generated.js
+package.json
+package-lock.json
+tsconfig.json
+types.d.ts
+vite.config.ts
