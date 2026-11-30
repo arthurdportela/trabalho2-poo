@@ -1,5 +1,5 @@
-cep,nome,qtdEleitores,tipo
-00000-000,Brasil,5000,NACIONAL
-01000-000,Sao Paulo,1000,ESTADUAL
-20000-000,Rio de Janeiro,800,ESTADUAL
-30000-000,Belo Horizonte,600,MUNICIPAL
+cep;nome;qtdEleitores;tipo
+00000-000;Brasil;5000;NACIONAL
+01000-000;Sao Paulo;1000;ESTADUAL
+20000-000;Rio de Janeiro;800;ESTADUAL
+30000-000;Belo Horizonte;600;MUNICIPAL

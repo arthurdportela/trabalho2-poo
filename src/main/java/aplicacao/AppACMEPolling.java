@@ -28,6 +28,6 @@ public class AppACMEPolling implements ApplicationRunner {
      * TODO (Pessoa 3): chamar o CarregadorCSV passando a base.
      */
     public void inicializar() {
-        // Ex.: new CarregadorCSV().carregar(base);
+        new CarregadorCSV().carregar(base);
     }
 }

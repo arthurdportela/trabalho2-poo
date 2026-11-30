@@ -1,6 +1,6 @@
-tipo,numero,nome,extra,codigoPartido,cepLocalidade
-PRESIDENTE,100,Joao Silva,500000.00,10,00000-000
-PRESIDENTE,101,Carlos Ferreira,750000.00,20,00000-000
-GOVERNADOR,200,Maria Santos,Superior,10,01000-000
-GOVERNADOR,201,Ana Costa,Pos-graduacao,20,20000-000
-GOVERNADOR,300,Pedro Lima,Medio,30,30000-000
+numero;nome;codigo;cep;tipo;patrimônio_escolaridade
+100;Joao Silva;10;00000-000;1;500000.00
+101;Carlos Ferreira;20;00000-000;1;750000.00
+200;Maria Santos;10;01000-000;2;Superior
+201;Ana Costa;20;20000-000;2;Pos-graduacao
+300;Pedro Lima;30;30000-000;2;Medio

@@ -18,12 +18,13 @@ public class CarregadorCSV {
     }
 
     private void carregarPartidos(BaseDados base) {
-        try (BufferedReader br = new BufferedReader(new FileReader("partidos.csv"))) {
+        try (BufferedReader br = new BufferedReader(new FileReader("PARTIDOS.csv"))) {
             String linha = br.readLine(); // cabeçalho
             while ((linha = br.readLine()) != null) {
                 linha = linha.trim();
-                if (linha.isEmpty()) continue;
-                String[] campos = linha.split(",", -1);
+                if (linha.isEmpty())
+                    continue;
+                String[] campos = linha.split(";", -1);
                 try {
                     int codigo = Integer.parseInt(campos[0].trim());
                     String nome = campos[1].trim();
@@ -38,12 +39,13 @@ public class CarregadorCSV {
     }
 
     private void carregarLocalidades(BaseDados base) {
-        try (BufferedReader br = new BufferedReader(new FileReader("localidades.csv"))) {
+        try (BufferedReader br = new BufferedReader(new FileReader("LOCALIDADES.csv"))) {
             String linha = br.readLine(); // cabeçalho
             while ((linha = br.readLine()) != null) {
                 linha = linha.trim();
-                if (linha.isEmpty()) continue;
-                String[] campos = linha.split(",", -1);
+                if (linha.isEmpty())
+                    continue;
+                String[] campos = linha.split(";", -1);
                 try {
                     String cep = campos[0].trim();
                     String nome = campos[1].trim();
@@ -60,49 +62,63 @@ public class CarregadorCSV {
     }
 
     private void carregarCandidatos(BaseDados base) {
-        try (BufferedReader br = new BufferedReader(new FileReader("candidatos.csv"))) {
+        try (BufferedReader br = new BufferedReader(new FileReader("CANDIDATOS.CSV"))) {
             String linha = br.readLine(); // cabeçalho
+
             while ((linha = br.readLine()) != null) {
                 linha = linha.trim();
-                if (linha.isEmpty()) continue;
-                String[] campos = linha.split(",", -1);
+                if (linha.isEmpty())
+                    continue;
+
+                String[] campos = linha.split(";", -1);
+
                 try {
-                    String tipo = campos[0].trim();
-                    int numero = Integer.parseInt(campos[1].trim());
-                    String nome = campos[2].trim();
-                    String extra = campos[3].trim();
-                    int codigoPartido = Integer.parseInt(campos[4].trim());
-                    String cep = campos[5].trim();
+                    int numero = Integer.parseInt(campos[0].trim());
+                    String nome = campos[1].trim();
+                    int codigoPartido = Integer.parseInt(campos[2].trim());
+                    String cep = campos[3].trim();
+                    int tipo = Integer.parseInt(campos[4].trim());
+                    String extra = campos[5].trim();
 
                     Partido p = base.getPartidos().consultarPartido(codigoPartido);
                     Localidade l = base.getLocalidades().consultarLocalidade(cep);
 
-                    if (tipo.equalsIgnoreCase("PRESIDENTE")) {
+                    if (tipo == 1) {
                         double patrimonio = Double.parseDouble(extra);
-                        base.getCandidatos().cadastrarPresidente(numero, nome, patrimonio, p, l);
-                    } else if (tipo.equalsIgnoreCase("GOVERNADOR")) {
-                        base.getCandidatos().cadastrarGovernador(numero, nome, extra, p, l);
+                        base.getCandidatos().cadastrarPresidente(
+                                numero, nome, patrimonio, p, l);
+                    } else if (tipo == 2) {
+                        base.getCandidatos().cadastrarGovernador(
+                                numero, nome, extra, p, l);
+                    } else {
+                        throw new IllegalArgumentException("Tipo de candidato inválido");
                     }
-                    // candidatos do CSV entram como ELEGIVEL
-                    base.getCandidatos().alterarSituacao(numero, SituacaoCandidato.ELEGIVEL);
+
+                    // Os candidatos importados precisam estar elegíveis
+                    // para que os votos do arquivo possam ser registrados.
+                    base.getCandidatos().alterarSituacao(
+                            numero, SituacaoCandidato.ELEGIVEL);
+
                 } catch (Exception e) {
-                    // linha inválida, ignorar
+                    System.err.println("Erro ao carregar candidato: " + linha);
+                    System.err.println(e.getMessage());
                 }
             }
+
         } catch (IOException e) {
-            // arquivo ausente, ignorar
+            System.err.println("Erro ao abrir CANDIDATOS.CSV: " + e.getMessage());
         }
     }
 
     private void carregarVotos(BaseDados base) {
         Queue<String[]> fila = new LinkedList<>();
 
-        try (BufferedReader br = new BufferedReader(new FileReader("votos.csv"))) {
+        try (BufferedReader br = new BufferedReader(new FileReader("VOTOS.csv"))) {
             String linha = br.readLine(); // cabeçalho
             while ((linha = br.readLine()) != null) {
                 linha = linha.trim();
                 if (!linha.isEmpty()) {
-                    fila.add(linha.split(",", -1));
+                    fila.add(linha.split(";", -1));
                 }
             }
         } catch (IOException e) {
