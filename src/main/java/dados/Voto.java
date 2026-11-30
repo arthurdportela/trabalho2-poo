@@ -1,6 +1,10 @@
 package dados;
 
-public class Voto {
+import java.io.Serializable;
+
+public class Voto implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private int id;
     private int hora;
@@ -14,37 +18,19 @@ public class Voto {
         this.localidade = localidade;
     }
 
-    public int getId() {
-        return id;
-    }
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
-    public void setId(int id) {
-        this.id = id;
-    }
+    public int getHora() { return hora; }
+    public void setHora(int hora) { this.hora = hora; }
 
-    public int getHora() {
-        return hora;
-    }
+    public Candidato getCandidato() { return candidato; }
+    public void setCandidato(Candidato candidato) { this.candidato = candidato; }
 
-    public void setHora(int hora) {
-        this.hora = hora;
-    }
+    public Localidade getLocalidade() { return localidade; }
+    public void setLocalidade(Localidade localidade) { this.localidade = localidade; }
 
-    public Candidato getCandidato() {
-        return candidato;
+    public String getDescricao() {
+        return id + " - " + hora + " - " + candidato.getNome() + " - " + localidade.getNome();
     }
-
-    public void setCandidato(Candidato candidato) {
-        this.candidato = candidato;
-    }
-
-    public Localidade getLocalidade() {
-        return localidade;
-    }
-
-    public void setLocalidade(Localidade localidade) {
-        this.localidade = localidade;
-    }
-
-    
 }

@@ -1,76 +1,84 @@
 package dados;
 
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
-public class CadastroVotos {
+public class CadastroVotos implements Serializable {
 
-    private ArrayList<Voto> votos;
+    private static final long serialVersionUID = 1L;
 
-    public CadastroVotos() {
-        votos = new ArrayList<>();
-    }
+    private ArrayList<Voto> votos = new ArrayList<>();
 
-    public String cadastrarVoto(int id, int hora, Candidato c, Localidade loc) {
+    public void cadastrarVoto(int id, int hora, Candidato c, Localidade l) {
         if (buscarVoto(id) != null) {
-            return "5: ERRO - id repetido.";
+            throw new IllegalArgumentException("Voto já cadastrado: " + id);
         }
         if (hora < 8 || hora > 17) {
-            return "5: ERRO - hora incorreta.";
+            throw new IllegalArgumentException("Hora fora do período de votação (8-17): " + hora);
         }
-        if (c == null) {
-            return "5: ERRO - candidato incorreto.";
+        if (c == null || c.getSituacao() != SituacaoCandidato.ELEGIVEL) {
+            throw new IllegalArgumentException("Candidato inexistente ou não elegível.");
         }
-        if (loc == null) {
-            return "5: ERRO - localidade incorreta.";
+        if (l == null) {
+            throw new IllegalArgumentException("Localidade não encontrada.");
         }
-        if (c.getLocalidade() != loc) {
-            return "5: ERRO - localidade do candidato incorreta.";
+        if (c.getLocalidade() != l) {
+            throw new IllegalArgumentException("Candidato pertence a outra localidade.");
         }
-
-        votos.add(new Voto(id, hora, c, loc));
-        return "5: " + id + " - " + hora + " - " + c.getNome() + " - " + loc.getNome();
-
+        long votosLocalidade = 0;
+        for (Voto v : votos) {
+            if (v.getLocalidade() == l) votosLocalidade++;
+        }
+        if (votosLocalidade >= l.getQtdEleitores()) {
+            throw new IllegalArgumentException("Localidade atingiu o limite de eleitores.");
+        }
+        votos.add(new Voto(id, hora, c, l));
     }
 
-    public Voto buscarVoto(int id) {
-        for (Voto v : votos) {
-            if (v.getId() == id) {
-                return v;
-            }
-        }
-        return null;
+    public List<Voto> listar() {
+        List<Voto> lista = new ArrayList<>(votos);
+        lista.sort(Comparator.comparingInt(Voto::getId).reversed());
+        return lista;
     }
 
     public int contarVotos(Candidato c) {
         int total = 0;
         for (Voto v : votos) {
-            if (v.getCandidato() == c) {
-                total++;
-            }
+            if (v.getCandidato() == c) total++;
         }
         return total;
     }
 
-    public int ultimaHora(Candidato c) {
-        int ultima = -1;
-        for (Voto v : votos) {
-            if (v.getCandidato() == c && v.getHora() > ultima) {
-                ultima = v.getHora();
-            }
+    public Candidato eleito(Localidade l) {
+        for (Candidato c : l.getCandidatos()) {
+            if (c.getSituacao() == SituacaoCandidato.ELEITO) return c;
         }
-        return ultima;
+        return computarEleito(l);
     }
 
-    public Candidato eleito(Localidade loc) {
+    public void encerrarApuracao(Localidade l) {
+        Candidato vencedor = computarEleito(l);
+        for (Candidato c : l.getCandidatos()) {
+            if (c.getSituacao() != SituacaoCandidato.ELEGIVEL) continue;
+            if (c == vencedor) {
+                c.alterarSituacao(SituacaoCandidato.ELEITO);
+            } else {
+                c.alterarSituacao(SituacaoCandidato.NAO_ELEITO);
+            }
+        }
+    }
+
+    private Candidato computarEleito(Localidade l) {
         Candidato eleito = null;
         int maxVotos = 0;
-        int ultimaDoEleito = 0;
+        int ultimaDoEleito = Integer.MAX_VALUE;
 
-        for (Candidato c : loc.getCandidatos()) {
+        for (Candidato c : l.getCandidatos()) {
+            if (c.getSituacao() != SituacaoCandidato.ELEGIVEL) continue;
             int votosC = contarVotos(c);
-            if (votosC == 0) {
-                continue;
-            }
+            if (votosC == 0) continue;
             int ultimaC = ultimaHora(c);
             if (votosC > maxVotos || (votosC == maxVotos && ultimaC < ultimaDoEleito)) {
                 eleito = c;
@@ -81,15 +89,18 @@ public class CadastroVotos {
         return eleito;
     }
 
-
-    public int contarVotosPartido(Partido p) {
-        int total = 0;
+    private Voto buscarVoto(int id) {
         for (Voto v : votos) {
-            if (v.getCandidato().getPartido() == p) {
-                total++;
-            }
+            if (v.getId() == id) return v;
         }
-        return total;
+        return null;
     }
 
+    private int ultimaHora(Candidato c) {
+        int ultima = -1;
+        for (Voto v : votos) {
+            if (v.getCandidato() == c && v.getHora() > ultima) ultima = v.getHora();
+        }
+        return ultima;
+    }
 }

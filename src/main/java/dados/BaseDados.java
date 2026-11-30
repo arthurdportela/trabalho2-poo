@@ -4,7 +4,7 @@ import java.io.Serializable;
 
 /**
  * Guarda os quatro catálogos do sistema. É o objeto salvo e carregado
- * nas opções 12 e 13 (serialização). Não usa anotações do Spring.
+ * nas opções 12 e 13. Não usa anotações do Spring.
  */
 public class BaseDados implements Serializable {
 
@@ -20,23 +20,16 @@ public class BaseDados implements Serializable {
         localidades = new CadastroLocalidades();
         candidatos = new CadastroCandidatos();
         votos = new CadastroVotos();
+        partidos.inicializarVotos(votos);
     }
 
-    public CadastroPartidos getPartidos() {
-        return partidos;
-    }
+    public CadastroPartidos getPartidos() { return partidos; }
 
-    public CadastroLocalidades getLocalidades() {
-        return localidades;
-    }
+    public CadastroLocalidades getLocalidades() { return localidades; }
 
-    public CadastroCandidatos getCandidatos() {
-        return candidatos;
-    }
+    public CadastroCandidatos getCandidatos() { return candidatos; }
 
-    public CadastroVotos getVotos() {
-        return votos;
-    }
+    public CadastroVotos getVotos() { return votos; }
 
     /**
      * Troca o conteúdo desta base pelo da outra (usado ao carregar arquivo,
@@ -47,5 +40,6 @@ public class BaseDados implements Serializable {
         this.localidades = outra.localidades;
         this.candidatos = outra.candidatos;
         this.votos = outra.votos;
+        this.partidos.inicializarVotos(this.votos);
     }
 }
