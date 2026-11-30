@@ -1,126 +1,60 @@
 package dados;
 
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
-public class CadastroPartidos {
-    
-    private ArrayList<Partido> partidos;
+public class CadastroPartidos implements Serializable {
 
-    public CadastroPartidos() {
-        partidos = new ArrayList<>();
+    private static final long serialVersionUID = 1L;
+
+    private ArrayList<Partido> partidos = new ArrayList<>();
+    private CadastroVotos votos;
+
+    void inicializarVotos(CadastroVotos votos) {
+        this.votos = votos;
     }
 
-
-    public String cadastrarPartidos(int codigo, String nome) {
-        for (Partido p : partidos) {
-            if (codigo == p.getCodigo()) {
-                return "1: ERRO - partido repetido.";
-            }
+    public void cadastrarPartido(int codigo, String nome) {
+        if (consultarPartido(codigo) != null) {
+            throw new IllegalArgumentException("Partido já cadastrado: " + codigo);
         }
-        
         partidos.add(new Partido(codigo, nome));
-        return "1: " + codigo + " - " + nome;
     }
-
 
     public Partido consultarPartido(int codigo) {
         for (Partido p : partidos) {
-            if (p.getCodigo() == codigo) {
-                return p;
-            }
+            if (p.getCodigo() == codigo) return p;
         }
         return null;
     }
 
-
-
-    public String cadastrarPresidente(int numero, String nome, double patrimonio, int codigoPartido, Localidade localidade) {
-        for (Partido p : partidos) {
-            if (p.consultarCandidato(numero) != null) {
-                return "3: ERRO - candidato repetido.";
-            }
-        }
-
-        Partido partido = consultarPartido(codigoPartido);
-        if (partido == null) {
-            return "3: ERRO - partido incorreto.";
-        }
-
-        if (localidade == null) {
-            return "3: ERRO - localidade incorreta.";
-        }
-
-        Presidente pres = new Presidente(numero, nome, partido, localidade, patrimonio);
-        partido.addCandidato(pres);
-        localidade.addCandidato(pres);
-        return "3: " + numero + " - " + nome + " - " + partido.getNome() + " - " + patrimonio;
+    public List<Partido> listar() {
+        List<Partido> lista = new ArrayList<>(partidos);
+        lista.sort(Comparator.comparingInt(Partido::getCodigo));
+        return lista;
     }
 
-
-
-    public String cadastrarGovernador(int numero, String nome, String escolaridade, int codigoPartido, Localidade localidade) {
-        for (Partido p : partidos) {
-            if (p.consultarCandidato(numero) != null) {
-                return "4: ERRO - candidato repetido.";
-            }
+    public int contarVotosValidos(Partido p) {
+        if (votos == null) return 0;
+        int total = 0;
+        for (Candidato c : p.getCandidatos()) {
+            total += votos.contarVotos(c);
         }
-
-        Partido partido = consultarPartido(codigoPartido);
-        if (partido == null) {
-            return "4: ERRO - partido incorreto.";
-        }
-
-        if (localidade == null) {
-            return "4: ERRO - localidade incorreta.";
-        }
-
-        Governador gov = new Governador(numero, nome, partido, localidade, escolaridade);
-        partido.addCandidato(gov);
-        localidade.addCandidato(gov);
-        return "4: " + numero + " - " + nome + " - " + partido.getNome() + " - " + escolaridade + " - " + localidade.getNome();
+        return total;
     }
 
-
-    public Candidato buscarCandidato(int numero) {
-        for (Partido p : partidos) {
-            Candidato c = p.consultarCandidato(numero);
-            if (c != null) {
-                return c;
-            }
-        }
-        return null;
-    }
-
-    public int totalPartidos() {
-        return partidos.size();
-    }
-
-    
-    public Partido partidoMaisVotos(CadastroVotos cv) {
+    public Partido partidoMaisVotos() {
         Partido melhor = null;
-        int maxVotos = 0;
+        int max = 0;
         for (Partido p : partidos) {
-            int votosP = cv.contarVotosPartido(p);
-            if (votosP > maxVotos || (votosP > 0 && votosP == maxVotos && p.getCodigo() > melhor.getCodigo())) {
+            int v = contarVotosValidos(p);
+            if (v > max) {
                 melhor = p;
-                maxVotos = votosP;
+                max = v;
             }
         }
         return melhor;
     }
-
-
-    public Partido partidoMaisEleitos(CadastroLocalidades cl, CadastroVotos cv) {
-        Partido melhor = null;
-        int maxEleitos = 0;
-        for (Partido p : partidos) {
-            int eleitosP = cl.contarEleitos(p, cv);
-            if (eleitosP > maxEleitos || (eleitosP > 0 && eleitosP == maxEleitos && p.getCodigo() > melhor.getCodigo())) {
-                melhor = p;
-                maxEleitos = eleitosP;
-            }
-        }
-        return melhor;
-    }
-
 }

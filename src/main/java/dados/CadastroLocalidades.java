@@ -1,55 +1,39 @@
 package dados;
 
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
-public class CadastroLocalidades {
+public class CadastroLocalidades implements Serializable {
 
-    private ArrayList<Localidade> localidades;
+    private static final long serialVersionUID = 1L;
 
-    public CadastroLocalidades() {
-        localidades = new ArrayList<>();
-    }
+    private ArrayList<Localidade> localidades = new ArrayList<>();
 
-    public String cadastrarLocalidades(String cep, String nome, long qtdEleitores, String tipoTexto) {
-        for (Localidade l : localidades) {
-            if (cep.equals(l.getCep())) {
-                return "2: ERRO - localidade repetida.";
-            }
+    public void cadastrarLocalidade(String cep, String nome, long qtdEleitores, String tipo) {
+        if (consultarLocalidade(cep) != null) {
+            throw new IllegalArgumentException("Localidade já cadastrada: " + cep);
         }
         TipoLocalidade tipoLocal;
-
         try {
-            tipoLocal = TipoLocalidade.valueOf(tipoTexto);
-            
+            tipoLocal = TipoLocalidade.valueOf(tipo);
         } catch (IllegalArgumentException e) {
-            return "2: ERRO - tipo de localidade incorreto.";
+            throw new IllegalArgumentException("Tipo de localidade inválido: " + tipo);
         }
-
         localidades.add(new Localidade(cep, nome, qtdEleitores, tipoLocal));
-        return "2: " + cep + " - " + nome + " - " + qtdEleitores + " - " + tipoLocal;
     }
 
     public Localidade consultarLocalidade(String cep) {
         for (Localidade l : localidades) {
-            if (cep.equals(l.getCep())) {
-                return l;
-            }
+            if (l.getCep().equals(cep)) return l;
         }
         return null;
     }
 
-    public ArrayList<Localidade> getLocalidades() {
-        return localidades;
-    }
-
-    public int contarEleitos(Partido p, CadastroVotos cv) {
-        int total = 0;
-        for (Localidade l : localidades) {
-            Candidato e = cv.eleito(l);
-            if (e != null && e.getPartido() == p) {
-                total++;
-            }
-        }
-        return total;
+    public List<Localidade> listar() {
+        List<Localidade> lista = new ArrayList<>(localidades);
+        lista.sort(Comparator.comparing(Localidade::getCep));
+        return lista;
     }
 }
